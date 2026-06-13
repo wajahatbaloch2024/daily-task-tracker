@@ -6,508 +6,487 @@
 <title>Daily Task Tracker</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css"/>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f7f7f5;--bg3:#f0efe9;
+  --text:#1a1a1a;--text2:#666;--text3:#999;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
+  --green:#1D9E75;--green-bg:#E1F5EE;--green-text:#085041;
+  --amber-bg:#FAEEDA;--amber-text:#633806;
+  --purple-bg:#EEEDFE;--purple-text:#3C3489;
+  --coral-bg:#FAECE7;--coral-text:#712B13;
+  --r-md:8px;--r-lg:12px;
+}
+@media(prefers-color-scheme:dark){
   :root{
-    --bg:#ffffff;--bg2:#f7f7f5;--bg3:#f0efe9;
-    --text:#1a1a1a;--text2:#666;--text3:#999;
-    --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
-    --green:#1D9E75;--green-bg:#E1F5EE;--green-text:#085041;
-    --amber-bg:#FAEEDA;--amber-text:#633806;
-    --purple-bg:#EEEDFE;--purple-text:#3C3489;
-    --coral-bg:#FAECE7;--coral-text:#712B13;
-    --r-md:8px;--r-lg:12px;
+    --bg:#1e1e1c;--bg2:#2a2a28;--bg3:#333330;
+    --text:#f0efe9;--text2:#aaa;--text3:#666;
+    --border:rgba(255,255,255,0.12);--border2:rgba(255,255,255,0.22);
+    --green:#1D9E75;--green-bg:#04342C;--green-text:#9FE1CB;
+    --amber-bg:#412402;--amber-text:#FAC775;
+    --purple-bg:#26215C;--purple-text:#CECBF6;
+    --coral-bg:#4A1B0C;--coral-text:#F5C4B3;
   }
-  @media(prefers-color-scheme:dark){
-    :root{
-      --bg:#1e1e1c;--bg2:#2a2a28;--bg3:#333330;
-      --text:#f0efe9;--text2:#aaa;--text3:#666;
-      --border:rgba(255,255,255,0.12);--border2:rgba(255,255,255,0.22);
-      --green:#1D9E75;--green-bg:#04342C;--green-text:#9FE1CB;
-      --amber-bg:#412402;--amber-text:#FAC775;
-      --purple-bg:#26215C;--purple-text:#CECBF6;
-      --coral-bg:#4A1B0C;--coral-text:#F5C4B3;
-    }
-  }
-  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);min-height:100vh;font-size:15px;line-height:1.5}
-  .app{max-width:480px;margin:0 auto;padding:1rem}
-  .card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--r-lg);padding:1rem 1.25rem;margin-bottom:12px}
-  h1{font-size:20px;font-weight:500;margin-bottom:4px}
-  h2{font-size:16px;font-weight:500;margin-bottom:12px}
-  h3{font-size:14px;font-weight:500}
-  .muted{color:var(--text2);font-size:13px}
-  .badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:99px;font-weight:500}
-  .badge-green{background:var(--green-bg);color:var(--green-text)}
-  .badge-amber{background:var(--amber-bg);color:var(--amber-text)}
-  .badge-purple{background:var(--purple-bg);color:var(--purple-text)}
-  .avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:14px;flex-shrink:0}
-  .av-0{background:var(--purple-bg);color:var(--purple-text)}
-  .av-1{background:var(--green-bg);color:var(--green-text)}
-  .av-2{background:var(--coral-bg);color:var(--coral-text)}
-  .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
-  .sum-card{background:var(--bg2);border-radius:var(--r-md);padding:10px;text-align:center}
-  .sum-num{font-size:22px;font-weight:500}
-  .sum-lbl{font-size:11px;color:var(--text2);margin-top:2px}
-  .task-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:0.5px solid var(--border);cursor:pointer}
-  .task-row:last-child{border-bottom:none}
-  .task-check{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
-  .task-check.done{background:var(--green);border-color:var(--green)}
-  .task-check.done i{color:#fff;font-size:13px}
-  .task-check:not(.done) i{display:none}
-  .task-text{flex:1;font-size:14px}
-  .task-text.done{text-decoration:line-through;color:var(--text2)}
-  .task-time{font-size:11px;color:var(--text3)}
-  .progress-row{display:flex;align-items:center;gap:10px;margin-top:12px}
-  .progress-bg{flex:1;height:5px;background:var(--bg2);border-radius:99px;overflow:hidden}
-  .progress-fill{height:100%;background:var(--green);border-radius:99px;transition:width .3s}
-  .progress-lbl{font-size:12px;color:var(--text2);min-width:28px;text-align:right}
-  button{font-family:inherit;font-size:13px;padding:8px 16px;border-radius:var(--r-md);border:0.5px solid var(--border2);background:var(--bg);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s}
-  button:hover{background:var(--bg2)}
-  button:active{transform:scale(0.98)}
-  button.primary{background:var(--green);border-color:var(--green);color:#fff}
-  button.primary:hover{background:#0F6E56}
-  button.danger{color:#E24B4A;border-color:#E24B4A}
-  input[type=text]{font-family:inherit;font-size:13px;padding:7px 10px;border-radius:var(--r-md);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);width:100%;outline:none}
-  input[type=text]:focus{border-color:var(--green);box-shadow:0 0 0 2px rgba(29,158,117,0.15)}
-  .add-row{display:flex;gap:8px;margin-top:10px}
-  .add-row input{flex:1}
-  .person-mini{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:0.5px solid var(--border)}
-  .person-mini:last-child{border-bottom:none}
-  .person-mini-name{flex:1;font-size:13px;font-weight:500}
-  .team-card{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:0.5px solid var(--border)}
-  .team-card:last-child{border-bottom:none}
-  .tabs{display:flex;gap:4px;background:var(--bg2);border-radius:var(--r-md);padding:4px;margin-bottom:14px}
-  .tab{flex:1;text-align:center;font-size:13px;padding:6px;border-radius:calc(var(--r-md) - 2px);cursor:pointer;color:var(--text2);border:none;background:none;font-family:inherit;transition:all .15s}
-  .tab.active{background:var(--bg);color:var(--text);font-weight:500;border:0.5px solid var(--border)}
-  .setup-screen{display:flex;flex-direction:column;gap:12px}
-  .link-box{background:var(--bg2);border-radius:var(--r-md);padding:10px 12px;font-size:12px;font-family:monospace;color:var(--text2);word-break:break-all;cursor:pointer;border:0.5px solid var(--border)}
-  .link-box:hover{border-color:var(--green)}
-  .copied{color:var(--green);font-size:12px;margin-top:4px;display:none}
-  .section{display:none}
-  .section.active{display:block}
-  .spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--border2);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);font-size:13px;padding:8px 16px;border-radius:99px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999}
-  .toast.show{opacity:1}
-  .reported-row{display:flex;align-items:center;gap:8px;padding:8px 0;color:var(--green);font-size:13px;font-weight:500}
-  .history-row{padding:8px 0;border-bottom:0.5px solid var(--border)}
-  .history-row:last-child{border-bottom:none}
-  .history-row-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
-  .history-row-name{font-size:14px;font-weight:500}
-  .history-row-date{font-size:12px;color:var(--text2)}
-  .history-row-tasks{font-size:12px;color:var(--text3)}
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);min-height:100vh;font-size:15px;line-height:1.5}
+.app{max-width:480px;margin:0 auto;padding:1rem}
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--r-lg);padding:1rem 1.25rem;margin-bottom:12px}
+h1{font-size:20px;font-weight:500;margin-bottom:4px}
+h2{font-size:16px;font-weight:500;margin-bottom:12px}
+.muted{color:var(--text2);font-size:13px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:99px;font-weight:500}
+.badge-green{background:var(--green-bg);color:var(--green-text)}
+.badge-amber{background:var(--amber-bg);color:var(--amber-text)}
+.avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:14px;flex-shrink:0}
+.av-0{background:var(--purple-bg);color:var(--purple-text)}
+.av-1{background:var(--green-bg);color:var(--green-text)}
+.av-2{background:var(--coral-bg);color:var(--coral-text)}
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.sum-card{background:var(--bg2);border-radius:var(--r-md);padding:10px;text-align:center}
+.sum-num{font-size:22px;font-weight:500}
+.sum-lbl{font-size:11px;color:var(--text2);margin-top:2px}
+.task-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--border)}
+.task-row:last-child{border-bottom:none}
+.task-check{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;cursor:pointer;background:transparent}
+.task-check.done{background:var(--green);border-color:var(--green)}
+.task-check.done::after{content:'\2713';color:#fff;font-size:13px;font-weight:700}
+.task-text{flex:1;font-size:14px}
+.task-text.done{text-decoration:line-through;color:var(--text2)}
+.task-time{font-size:11px;color:var(--text3);white-space:nowrap}
+.progress-row{display:flex;align-items:center;gap:10px;margin-top:12px}
+.progress-bg{flex:1;height:5px;background:var(--bg2);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:var(--green);border-radius:99px;transition:width .3s}
+.progress-lbl{font-size:12px;color:var(--text2);min-width:28px;text-align:right}
+button{font-family:inherit;font-size:13px;padding:8px 16px;border-radius:var(--r-md);border:0.5px solid var(--border2);background:var(--bg);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s}
+button:hover{background:var(--bg2)}
+button.primary{background:var(--green);border-color:var(--green);color:#fff}
+button.primary:hover{opacity:.9}
+button:disabled{opacity:.4;cursor:not-allowed}
+input[type=text]{font-family:inherit;font-size:13px;padding:7px 10px;border-radius:var(--r-md);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);width:100%;outline:none}
+input[type=text]:focus{border-color:var(--green)}
+.add-row{display:flex;gap:8px;margin-top:10px}
+.add-row input{flex:1}
+.team-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--border)}
+.team-row:last-child{border-bottom:none}
+.spinner{display:inline-block;width:22px;height:22px;border:2px solid var(--border2);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);font-size:13px;padding:9px 18px;border-radius:99px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999;white-space:nowrap}
+.toast.show{opacity:1}
+.reported-row{display:flex;align-items:center;gap:8px;padding:10px 0;color:var(--green);font-size:13px;font-weight:500}
+.history-item{padding:8px 0;border-bottom:0.5px solid var(--border)}
+.history-item:last-child{border-bottom:none}
+.link-box{background:var(--bg2);border-radius:var(--r-md);padding:10px 12px;font-size:12px;font-family:monospace;color:var(--text2);word-break:break-all;border:0.5px solid var(--border);margin-bottom:8px;line-height:1.5}
+.name-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.name-row .avatar{width:32px;height:32px;font-size:11px}
+hr{border:none;border-top:0.5px solid var(--border);margin:12px 0}
+.info-box{background:var(--amber-bg);border-radius:var(--r-md);padding:10px 12px;font-size:13px;color:var(--amber-text);margin-bottom:12px}
 </style>
 </head>
 <body>
-<div class="app">
-  <div id="root"></div>
-  <div class="toast" id="toast"></div>
+<div class="app" id="root">
+  <div style="text-align:center;padding:4rem 0">
+    <div class="spinner"></div>
+    <p class="muted" style="margin-top:12px">Loading…</p>
+  </div>
 </div>
+<div class="toast" id="toast"></div>
 
 <script>
-const API = 'https://api.anthropic.com/v1/messages';
-const STORAGE_KEY = 'team-task-tracker-v1';
+const JSONBIN_BASE = 'https://api.jsonbin.io/v3';
+const LS_KEY = 'dtt-v2';
 const TODAY = new Date().toISOString().slice(0,10);
-const AVATAR = ['av-0','av-1','av-2'];
+const AV = ['av-0','av-1','av-2'];
 
-function initials(name){ return name.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)||'?'; }
+const $  = id => document.getElementById(id);
+const R  = html => { $('root').innerHTML = html; };
+const ini = n => n.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)||'?';
+const timeNow = () => new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const dateLabel = d => new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
 
-function toast(msg){
-  const el=document.getElementById('toast');
+function toast(msg,dur=2500){
+  const el=$('toast');
   el.textContent=msg; el.classList.add('show');
-  setTimeout(()=>el.classList.remove('show'),2200);
+  setTimeout(()=>el.classList.remove('show'),dur);
 }
 
-function timeNow(){ return new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); }
+function getCfg(){ try{ return JSON.parse(localStorage.getItem(LS_KEY))||{}; }catch{ return {}; } }
+function setCfg(obj){ localStorage.setItem(LS_KEY,JSON.stringify({...getCfg(),...obj})); }
 
-function dateLabel(d){
-  const dt=new Date(d+'T12:00:00');
-  return dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+/* ── JSONBin helpers ── */
+async function binCreate(apiKey,data){
+  const r=await fetch(JSONBIN_BASE+'/b',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-Master-Key':apiKey,'X-Bin-Name':'task-tracker','X-Bin-Private':'false'},
+    body:JSON.stringify(data)
+  });
+  if(!r.ok) throw new Error('Create failed '+r.status);
+  return (await r.json()).metadata.id;
+}
+async function binRead(binId,apiKey){
+  const r=await fetch(JSONBIN_BASE+'/b/'+binId+'/latest',{headers:{'X-Master-Key':apiKey}});
+  if(!r.ok) throw new Error('Read failed '+r.status);
+  return (await r.json()).record;
+}
+async function binWrite(binId,apiKey,data){
+  const r=await fetch(JSONBIN_BASE+'/b/'+binId,{
+    method:'PUT',
+    headers:{'Content-Type':'application/json','X-Master-Key':apiKey},
+    body:JSON.stringify(data)
+  });
+  if(!r.ok) throw new Error('Write failed '+r.status);
 }
 
-async function loadState(){
-  try{
-    const r=await window.storage.get(STORAGE_KEY,true);
-    if(r) return JSON.parse(r.value);
-  }catch(e){}
-  return null;
-}
+/* ── App state ── */
+let S=null, myIdx=null, BIN=null, KEY=null;
 
-async function saveState(state){
-  try{ await window.storage.set(STORAGE_KEY,JSON.stringify(state),true); }catch(e){}
-}
-
-function defaultState(names,tasks){
-  return {
-    names: names||['Person 1','Person 2','Person 3'],
-    defaultTasks: tasks||['Morning check-in','Review emails','Update project log'],
-    days:{},
-    setup:false
-  };
-}
-
-function ensureToday(state){
-  if(!state.days[TODAY]){
-    state.days[TODAY]=state.names.map(name=>({
-      name,
-      tasks: state.defaultTasks.map(t=>({text:t,done:false,doneAt:null})),
-      reported:false,
-      reportedAt:null
+function ensureToday(s){
+  if(!s.days) s.days={};
+  if(!s.days[TODAY]){
+    s.days[TODAY]=s.names.map(name=>({
+      name, tasks:(s.defaultTasks||[]).map(t=>({text:t,done:false,doneAt:null})),
+      reported:false, reportedAt:null
     }));
+  } else {
+    s.days[TODAY].forEach((p,i)=>{ p.name=s.names[i]; });
   }
 }
 
-let appState=null;
-let myIndex=null;
+async function loadRemote(){ S=await binRead(BIN,KEY); ensureToday(S); }
+async function saveRemote(){ await binWrite(BIN,KEY,S); }
 
+/* ── Init ── */
 async function init(){
-  render('<div style="text-align:center;padding:3rem 0"><div class="spinner"></div><p class="muted" style="margin-top:12px">Loading…</p></div>');
-
+  R('<div style="text-align:center;padding:4rem 0"><div class="spinner"></div><p class="muted" style="margin-top:12px">Loading…</p></div>');
   const hash=location.hash.replace('#','');
-
-  appState=await loadState();
-
-  if(!appState){
-    if(hash==='setup'||hash===''){
-      appState=defaultState();
-      appState.setup=false;
-      renderSetup();
-      return;
-    } else {
-      appState=defaultState();
-      appState.setup=true;
-    }
-    await saveState(appState);
-  }
-
-  if(hash==='setup'||!appState.setup){
-    renderSetup();
-    return;
-  }
+  const cfg=getCfg();
 
   if(hash.startsWith('person-')){
-    myIndex=parseInt(hash.replace('person-',''));
-    if(isNaN(myIndex)||myIndex<0||myIndex>2) myIndex=null;
+    const n=parseInt(hash.replace('person-',''));
+    if(!isNaN(n)&&n>=0&&n<=2) myIdx=n;
   }
 
-  if(myIndex===null){
-    renderWhoAreYou();
+  if(cfg.binId&&cfg.apiKey){
+    BIN=cfg.binId; KEY=cfg.apiKey;
+    try{
+      await loadRemote();
+      if(myIdx!==null) renderPerson();
+      else if(hash==='links') renderLinks();
+      else renderWhoAreYou();
+    }catch(e){ renderError('Could not load data. Check your internet and reload.'); }
     return;
   }
 
-  ensureToday(appState);
-  renderPerson();
+  renderSetupIntro();
 }
 
-function render(html){ document.getElementById('root').innerHTML=html; }
+window.addEventListener('hashchange',()=>{ myIdx=null; init(); });
 
-function renderSetup(){
-  const s=appState;
-  const namesHtml=s.names.map((n,i)=>`
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-      <div class="avatar ${AVATAR[i]}">${initials(n)}</div>
-      <input type="text" id="name-${i}" value="${n}" placeholder="Person ${i+1}" oninput="updateAvatar(${i})"/>
-    </div>`).join('');
+/* ── Setup ── */
+function renderSetupIntro(){
+  R(`<div>
+    <div class="card">
+      <h1 style="margin-bottom:6px">&#9745; Daily Task Tracker</h1>
+      <p class="muted" style="margin-bottom:18px">One-time setup to get your team connected.</p>
 
-  const tasksHtml=s.defaultTasks.map((t,i)=>`
-    <div class="task-row" style="cursor:default">
-      <span class="task-text">${t}</span>
-      <button onclick="removeDefaultTask(${i})" style="border:none;background:none;color:var(--text3);padding:2px 6px;cursor:pointer" aria-label="Remove"><i class="ti ti-x" style="font-size:14px"></i></button>
-    </div>`).join('');
+      <p style="font-weight:500;margin-bottom:6px">Step 1 — Create a free JSONBin account</p>
+      <p class="muted" style="margin-bottom:10px">JSONBin stores your shared team data online for free so everyone syncs in real time.</p>
+      <a href="https://jsonbin.io/signup" target="_blank" style="text-decoration:none">
+        <button style="margin-bottom:14px">Open jsonbin.io/signup &#8599;</button>
+      </a>
+      <div class="info-box" style="margin-bottom:14px">After signing up, go to <strong>API Keys</strong> in the top menu and copy your <strong>Master Key</strong> (starts with $2a$10$…)</div>
 
-  render(`
-    <div class="setup-screen">
-      <div>
-        <h1 style="margin-bottom:4px"><i class="ti ti-checkbox" style="font-size:18px;vertical-align:-2px;margin-right:6px" aria-hidden="true"></i>Daily task tracker</h1>
-        <p class="muted">Set up your team once, then share the links.</p>
-      </div>
+      <p style="font-weight:500;margin-bottom:6px">Step 2 — Paste your Master Key</p>
+      <input type="text" id="api-key-input" placeholder="$2a$10$…" style="font-family:monospace;margin-bottom:14px"/>
 
-      <div class="card">
-        <h2>Team members</h2>
-        ${namesHtml}
-      </div>
-
-      <div class="card">
-        <h2>Daily tasks</h2>
-        <div id="default-tasks">${tasksHtml}</div>
-        <div class="add-row" style="margin-top:10px">
-          <input type="text" id="new-task" placeholder="Add a default task…" onkeydown="if(event.key==='Enter')addDefaultTask()"/>
-          <button onclick="addDefaultTask()"><i class="ti ti-plus" aria-hidden="true"></i></button>
-        </div>
-      </div>
-
-      <button class="primary" onclick="saveSetup()" style="align-self:stretch;justify-content:center;padding:10px">
-        <i class="ti ti-check" aria-hidden="true"></i> Save &amp; generate links
+      <button class="primary" onclick="doStartSetup()" style="width:100%;justify-content:center;padding:10px">
+        Create data store &amp; continue &#8594;
       </button>
-    </div>`);
+    </div>
+    <p class="muted" style="text-align:center;font-size:12px;margin-top:6px">
+      Already set up? <a href="#" onclick="renderReturnSetup();return false" style="color:var(--green)">Connect with existing credentials</a>
+    </p>
+  </div>`);
 }
 
-function updateAvatar(i){
-  const v=document.getElementById('name-'+i).value;
-  const avs=document.querySelectorAll('.setup-screen .avatar');
-  if(avs[i]) avs[i].textContent=initials(v||('Person '+(i+1)));
+function renderReturnSetup(){
+  R(`<div class="card">
+    <h1 style="margin-bottom:6px">Returning device</h1>
+    <p class="muted" style="margin-bottom:14px">Enter the credentials the admin created during setup.</p>
+    <label class="muted" style="display:block;margin-bottom:4px">Bin ID</label>
+    <input type="text" id="ret-bin" placeholder="6650ab12ad19ca34f8…" style="font-family:monospace;margin-bottom:10px"/>
+    <label class="muted" style="display:block;margin-bottom:4px">Master Key</label>
+    <input type="text" id="ret-key" placeholder="$2a$10$…" style="font-family:monospace;margin-bottom:14px"/>
+    <button class="primary" onclick="doReturnSetup()" style="width:100%;justify-content:center;padding:10px">Connect</button>
+    <p class="muted" style="text-align:center;margin-top:10px;font-size:12px">
+      <a href="#" onclick="renderSetupIntro();return false" style="color:var(--green)">&#8592; Back</a>
+    </p>
+  </div>`);
 }
 
-function removeDefaultTask(i){
-  appState.defaultTasks.splice(i,1);
-  renderSetup();
+async function doReturnSetup(){
+  const bId=$('ret-bin')?.value.trim();
+  const aKey=$('ret-key')?.value.trim();
+  if(!bId||!aKey){ toast('Fill in both fields'); return; }
+  R('<div style="text-align:center;padding:4rem 0"><div class="spinner"></div><p class="muted" style="margin-top:12px">Connecting…</p></div>');
+  try{
+    BIN=bId; KEY=aKey;
+    await loadRemote();
+    setCfg({binId:BIN,apiKey:KEY});
+    renderWhoAreYou();
+  }catch(e){ toast('Could not connect — check your credentials'); renderReturnSetup(); }
 }
 
-function addDefaultTask(){
-  const inp=document.getElementById('new-task');
-  const v=inp.value.trim();
-  if(!v) return;
-  appState.defaultTasks.push(v);
-  inp.value='';
-  renderSetup();
+async function doStartSetup(){
+  const key=$('api-key-input')?.value.trim();
+  if(!key){ toast('Paste your Master Key first'); return; }
+  R('<div style="text-align:center;padding:4rem 0"><div class="spinner"></div><p class="muted" style="margin-top:12px">Creating your data store…</p></div>');
+  try{
+    KEY=key;
+    const seed={names:['Person 1','Person 2','Person 3'],defaultTasks:['Morning check-in','Review emails','Update project log'],days:{}};
+    BIN=await binCreate(KEY,seed);
+    S=seed; ensureToday(S);
+    setCfg({binId:BIN,apiKey:KEY});
+    renderTeamSetup();
+  }catch(e){ renderError('Could not create data store. Double-check your Master Key — it must start with $2a$10$'); }
 }
 
-async function saveSetup(){
-  [0,1,2].forEach(i=>{
-    const v=document.getElementById('name-'+i)?.value.trim();
-    if(v) appState.names[i]=v;
-  });
-  appState.setup=true;
-  ensureToday(appState);
-  await saveState(appState);
+function renderTeamSetup(){
+  const s=S;
+  const namesHtml=s.names.map((n,i)=>`
+    <div class="name-row">
+      <div class="avatar ${AV[i]}" id="avs${i}">${ini(n)}</div>
+      <input type="text" id="nm${i}" value="${n}" placeholder="Person ${i+1}" oninput="updAv(${i})"/>
+    </div>`).join('');
+
+  R(`<div>
+    <div class="card">
+      <h2>Team members</h2>${namesHtml}
+    </div>
+    <div class="card">
+      <h2>Daily tasks</h2>
+      <div id="dtasks">${renderDefaultTasks()}</div>
+      <div class="add-row">
+        <input type="text" id="new-dt" placeholder="Add a default task…" onkeydown="if(event.key==='Enter')addDT()"/>
+        <button onclick="addDT()">+ Add</button>
+      </div>
+    </div>
+    <button class="primary" onclick="doSaveTeam()" style="width:100%;justify-content:center;padding:10px">
+      Save &amp; get sharing links &#8594;
+    </button>
+  </div>`);
+}
+
+function renderDefaultTasks(){
+  return (S.defaultTasks||[]).map((t,i)=>`
+    <div class="task-row" style="cursor:default">
+      <span class="task-text" style="flex:1">${t}</span>
+      <button onclick="rmDT(${i})" style="border:none;background:none;color:var(--text3);padding:2px 6px;cursor:pointer;min-width:auto;font-size:16px">&#215;</button>
+    </div>`).join('');
+}
+
+window.updAv=(i)=>{ const v=$('nm'+i)?.value||''; const el=$('avs'+i); if(el)el.textContent=ini(v||'P'); };
+window.rmDT=(i)=>{ S.defaultTasks.splice(i,1); const el=$('dtasks'); if(el)el.innerHTML=renderDefaultTasks(); };
+window.addDT=()=>{ const inp=$('new-dt'); const v=inp?.value.trim(); if(!v)return; S.defaultTasks.push(v); inp.value=''; const el=$('dtasks'); if(el)el.innerHTML=renderDefaultTasks(); };
+
+async function doSaveTeam(){
+  [0,1,2].forEach(i=>{ const v=$('nm'+i)?.value.trim(); if(v)S.names[i]=v; });
+  ensureToday(S);
+  R('<div style="text-align:center;padding:4rem 0"><div class="spinner"></div><p class="muted" style="margin-top:12px">Saving…</p></div>');
+  await saveRemote();
   renderLinks();
 }
 
 function renderLinks(){
   const base=location.href.split('#')[0];
-  const links=appState.names.map((name,i)=>({name,url:`${base}#person-${i}`}));
-  const linksHtml=links.map((l,i)=>`
+  const cfg=getCfg();
+
+  const cards=S.names.map((name,i)=>`
     <div class="card">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-        <div class="avatar ${AVATAR[i]}">${initials(l.name)}</div>
-        <div><div style="font-weight:500">${l.name}</div><div class="muted">Person ${i+1}</div></div>
+        <div class="avatar ${AV[i]}">${ini(name)}</div>
+        <div><strong>${name}</strong><p class="muted">Person ${i+1}</p></div>
       </div>
-      <div class="link-box" onclick="copyLink('${l.url}',${i})" id="link-${i}">${l.url}</div>
-      <div class="copied" id="copied-${i}"><i class="ti ti-check" style="font-size:12px"></i> Copied!</div>
-      <div style="display:flex;gap:8px;margin-top:8px">
-        <button onclick="copyLink('${l.url}',${i})" style="flex:1;justify-content:center"><i class="ti ti-copy" aria-hidden="true"></i> Copy link</button>
-        <button onclick="goAs(${i})" style="flex:1;justify-content:center"><i class="ti ti-arrow-right" aria-hidden="true"></i> Open</button>
+      <div class="link-box">${base}#person-${i}</div>
+      <div style="display:flex;gap:8px">
+        <button onclick="cpLink('${base}#person-${i}')" style="flex:1;justify-content:center">Copy link</button>
+        <button onclick="goAs(${i})" style="flex:1;justify-content:center">Open &#8594;</button>
       </div>
     </div>`).join('');
 
-  render(`
-    <div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-        <div>
-          <h1>Links ready</h1>
-          <p class="muted">Send each person their personal link.</p>
-        </div>
-        <button onclick="renderSetup()"><i class="ti ti-settings" aria-hidden="true"></i> Edit</button>
-      </div>
-      ${linksHtml}
-      <p class="muted" style="text-align:center;margin-top:8px;font-size:12px">Each link opens the app for that person only. Data is shared across all three.</p>
-    </div>`);
-}
+  R(`<div>
+    <div style="margin-bottom:14px">
+      <h1>Links ready &#10003;</h1>
+      <p class="muted">Send each person their personal link to bookmark.</p>
+    </div>
+    ${cards}
+    <div class="card" style="border-color:rgba(250,170,80,.4)">
+      <p style="font-weight:500;margin-bottom:8px">&#9888; Save these credentials</p>
+      <p class="muted" style="margin-bottom:10px;font-size:12px">Anyone using a new device needs these to connect. Keep them somewhere safe (e.g. a shared notes doc).</p>
+      <p class="muted" style="font-size:12px;margin-bottom:3px"><strong>Bin ID:</strong></p>
+      <div class="link-box">${cfg.binId}</div>
+      <p class="muted" style="font-size:12px;margin-bottom:3px"><strong>Master Key:</strong></p>
+      <div class="link-box">${cfg.apiKey}</div>
+      <button onclick="cpLink('Bin ID: ${cfg.binId}\\nMaster Key: ${cfg.apiKey}')" style="margin-top:4px">Copy credentials</button>
+    </div>
+    <p class="muted" style="text-align:center;font-size:12px;margin-top:4px">
+      <a href="#" onclick="renderTeamSetup();return false" style="color:var(--green)">&#8592; Edit team &amp; tasks</a>
+    </p>
+  </div>`);
 
-function copyLink(url,i){
-  navigator.clipboard.writeText(url).then(()=>{
-    document.getElementById('copied-'+i).style.display='flex';
-    setTimeout(()=>{ document.getElementById('copied-'+i).style.display='none'; },2000);
-  }).catch(()=>{
-    const box=document.getElementById('link-'+i);
-    const r=document.createRange(); r.selectNode(box);
-    window.getSelection().removeAllRanges(); window.getSelection().addRange(r);
-    toast('Select and copy the link above');
-  });
-}
-
-function goAs(i){
-  location.hash='person-'+i;
-  myIndex=i;
-  ensureToday(appState);
-  renderPerson();
+  window.cpLink=(url)=>{ navigator.clipboard.writeText(url).then(()=>toast('Copied!')).catch(()=>toast('Select and copy manually')); };
+  window.goAs=(i)=>{ location.hash='person-'+i; myIdx=i; renderPerson(); };
 }
 
 function renderWhoAreYou(){
-  const html=appState.names.map((name,i)=>`
-    <div class="team-card" style="cursor:pointer" onclick="goAs(${i})">
-      <div class="avatar ${AVATAR[i]}">${initials(name)}</div>
-      <div style="flex:1"><div style="font-weight:500">${name}</div></div>
-      <i class="ti ti-arrow-right" style="color:var(--text3)" aria-hidden="true"></i>
+  const rows=S.names.map((name,i)=>`
+    <div class="team-row" style="cursor:pointer" onclick="pickUser(${i})">
+      <div class="avatar ${AV[i]}">${ini(name)}</div>
+      <div style="flex:1"><strong>${name}</strong></div>
+      <span style="color:var(--text3)">&#8594;</span>
     </div>`).join('');
-
-  render(`
-    <div class="card">
-      <h1 style="margin-bottom:4px">Who are you?</h1>
-      <p class="muted" style="margin-bottom:14px">Select your name to continue.</p>
-      ${html}
-    </div>`);
+  R(`<div class="card">
+    <h1 style="margin-bottom:4px">Who are you?</h1>
+    <p class="muted" style="margin-bottom:14px">Tap your name to open your tasks.</p>
+    ${rows}
+  </div>`);
+  window.pickUser=(i)=>{ location.hash='person-'+i; myIdx=i; renderPerson(); };
 }
 
+/* ── Person view ── */
 function renderPerson(){
-  const today=appState.days[TODAY];
-  const me=today[myIndex];
-  const allDone=me.tasks.every(t=>t.done)&&me.tasks.length>0;
+  const day=S.days[TODAY];
+  const me=day[myIdx];
   const done=me.tasks.filter(t=>t.done).length;
   const total=me.tasks.length;
   const pct=total>0?Math.round(done/total*100):0;
-
-  const teamSummary=today.map((p,i)=>{
-    const d=p.tasks.filter(t=>t.done).length;
-    const t2=p.tasks.length;
-    return `<div class="person-mini">
-      <div class="avatar ${AVATAR[i]}" style="width:28px;height:28px;font-size:11px">${initials(p.name)}</div>
-      <span class="person-mini-name">${p.name}${i===myIndex?' (you)':''}</span>
-      ${p.reported
-        ? `<span class="badge badge-green"><i class="ti ti-check" style="font-size:10px"></i> Done</span>`
-        : `<span class="muted">${d}/${t2}</span>`}
-    </div>`;
-  }).join('');
+  const teamRep=day.filter(p=>p.reported).length;
 
   const tasksHtml=me.tasks.map((t,ti)=>`
-    <div class="task-row" onclick="${me.reported?'':``toggleTask(${ti})``}" style="${me.reported?'cursor:default':''}">
-      <div class="task-check${t.done?' done':''}">
-        <i class="ti ti-check" aria-hidden="true"></i>
-      </div>
-      <span class="task-text${t.done?' done':''}">${t.text}</span>
+    <div class="task-row" onclick="${me.reported?'':'doToggle('+ti+')'}" style="cursor:${me.reported?'default':'pointer'}">
+      <div class="task-check ${t.done?'done':''}"></div>
+      <span class="task-text ${t.done?'done':''}">${escHtml(t.text)}</span>
       ${t.doneAt?`<span class="task-time">${t.doneAt}</span>`:''}
     </div>`).join('');
 
-  const footerHtml=me.reported
-    ? `<div class="reported-row"><i class="ti ti-circle-check" style="font-size:18px" aria-hidden="true"></i> Reported at ${me.reportedAt} — ${done}/${total} tasks done</div>`
-    : `<div class="progress-row">
+  const footer=me.reported
+    ?`<div class="reported-row">&#10003; Reported at ${me.reportedAt} &mdash; ${done}/${total} tasks done</div>`
+    :`<div class="progress-row">
         <div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>
         <span class="progress-lbl">${pct}%</span>
       </div>
-      <div style="display:flex;gap:8px;margin-top:12px">
-        <button class="primary${allDone?'':' '}${!allDone?' ':''}" onclick="submitReport()" style="flex:1;justify-content:center;${total===0?'opacity:.5;pointer-events:none':''}">
-          <i class="ti ti-send" aria-hidden="true"></i> Submit daily report
+      <div style="margin-top:12px">
+        <button class="primary" onclick="doSubmit()" ${total===0?'disabled':''} style="width:100%;justify-content:center;padding:10px">
+          &#8679; Submit daily report
         </button>
       </div>`;
 
-  const addRowHtml=me.reported?'':`
-    <hr style="border:none;border-top:0.5px solid var(--border);margin:10px 0"/>
+  const addRow=me.reported?'':`<hr/>
     <div class="add-row">
-      <input type="text" id="extra-task" placeholder="Add extra task…" onkeydown="if(event.key==='Enter')addExtraTask()"/>
-      <button onclick="addExtraTask()"><i class="ti ti-plus" aria-hidden="true"></i></button>
+      <input type="text" id="extra" placeholder="Add extra task…" onkeydown="if(event.key==='Enter')doExtra()"/>
+      <button onclick="doExtra()">+ Add</button>
     </div>`;
 
-  const dateStr=dateLabel(TODAY);
+  const teamRows=day.map((p,i)=>{
+    const d=p.tasks.filter(t=>t.done).length;
+    return `<div class="team-row">
+      <div class="avatar ${AV[i]}" style="width:32px;height:32px;font-size:11px">${ini(p.name)}</div>
+      <div style="flex:1"><strong>${p.name}</strong>${i===myIdx?' <span class="muted">(you)</span>':''}</div>
+      ${p.reported?`<span class="badge badge-green">&#10003; Done</span>`:`<span class="muted" style="font-size:12px">${d}/${p.tasks.length}</span>`}
+    </div>`;
+  }).join('');
 
-  render(`
-    <div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-        <div>
-          <h1>${me.name}</h1>
-          <p class="muted">${dateStr}</p>
-        </div>
-        <div style="display:flex;gap:6px">
-          <button onclick="showTab('history')" id="tab-hist-btn"><i class="ti ti-history" aria-hidden="true"></i></button>
-          <button onclick="showTab('team')" id="tab-team-btn"><i class="ti ti-users" aria-hidden="true"></i></button>
-        </div>
-      </div>
+  R(`<div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div><h1>${escHtml(me.name)}</h1><p class="muted">${dateLabel(TODAY)}</p></div>
+      <button onclick="doRefresh()" title="Refresh" style="padding:8px 10px;font-size:16px">&#8635;</button>
+    </div>
 
-      <div id="section-today">
-        <div class="summary-grid">
-          <div class="sum-card"><div class="sum-num">${today.filter(p=>p.reported).length}/3</div><div class="sum-lbl">Reported</div></div>
-          <div class="sum-card"><div class="sum-num">${done}/${total}</div><div class="sum-lbl">My tasks</div></div>
-          <div class="sum-card"><div class="sum-num">${pct}%</div><div class="sum-lbl">Complete</div></div>
-        </div>
+    <div class="summary-grid">
+      <div class="sum-card"><div class="sum-num">${teamRep}/3</div><div class="sum-lbl">Reported</div></div>
+      <div class="sum-card"><div class="sum-num">${done}/${total}</div><div class="sum-lbl">My tasks</div></div>
+      <div class="sum-card"><div class="sum-num">${pct}%</div><div class="sum-lbl">Complete</div></div>
+    </div>
 
-        <div class="card">
-          <h2>My tasks</h2>
-          <div>${tasksHtml}</div>
-          ${addRowHtml}
-          ${footerHtml}
-        </div>
+    <div class="card">
+      <h2>My tasks</h2>
+      ${tasksHtml}
+      ${addRow}
+      ${footer}
+    </div>
 
-        <div class="card">
-          <h2 style="margin-bottom:8px">Team today</h2>
-          ${teamSummary}
-        </div>
-      </div>
+    <div class="card">
+      <h2>Team today</h2>
+      ${teamRows}
+    </div>
 
-      <div id="section-history" style="display:none"></div>
-      <div id="section-team" style="display:none"></div>
-    </div>`);
+    <div style="text-align:center;margin-top:8px;display:flex;gap:8px;justify-content:center">
+      <button onclick="showHistory()">History</button>
+      <button onclick="renderWhoAreYou()">Switch user</button>
+    </div>
+  </div>`);
 }
 
-function showTab(tab){
-  document.getElementById('section-today').style.display='none';
-  document.getElementById('section-history').style.display='none';
-  document.getElementById('section-team').style.display='none';
+function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
-  if(tab==='today'){
-    renderPerson();
-    return;
-  }
-  if(tab==='history'){
-    const entries=[];
-    Object.entries(appState.days).sort((a,b)=>b[0].localeCompare(a[0])).forEach(([date,people])=>{
-      const p=people[myIndex];
-      const done=p.tasks.filter(t=>t.done).length;
-      if(p.reported||done>0){
-        entries.push({date,name:p.name,done,total:p.tasks.length,reported:p.reported,reportedAt:p.reportedAt});
-      }
-    });
-    const html=entries.length===0
-      ? '<p class="muted" style="text-align:center;padding:1.5rem 0">No history yet.</p>'
-      : entries.map(e=>`<div class="history-row">
-          <div class="history-row-top">
-            <span class="history-row-name">${dateLabel(e.date)}</span>
-            <span class="badge ${e.done===e.total&&e.total>0?'badge-green':'badge-amber'}">${e.done}/${e.total} tasks</span>
-          </div>
-          <span class="history-row-tasks">${e.reported?'Reported at '+e.reportedAt:'Not submitted'}</span>
-        </div>`).join('');
-    document.getElementById('section-history').innerHTML=`<div class="card"><h2>My history</h2>${html}</div>
-      <div style="text-align:center;margin-top:8px"><button onclick="showTab('today')"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button></div>`;
-    document.getElementById('section-history').style.display='block';
-    return;
-  }
-  if(tab==='team'){
-    const today=appState.days[TODAY];
-    const rows=today.map((p,i)=>{
-      const done=p.tasks.filter(t=>t.done).length;
-      const pct=p.tasks.length>0?Math.round(done/p.tasks.length*100):0;
-      return `<div class="team-card">
-        <div class="avatar ${AVATAR[i]}">${initials(p.name)}</div>
-        <div style="flex:1">
-          <div style="font-weight:500">${p.name}${i===myIndex?' (you)':''}</div>
-          <div class="muted">${done}/${p.tasks.length} tasks · ${pct}%</div>
-        </div>
-        ${p.reported?`<span class="badge badge-green"><i class="ti ti-check" style="font-size:10px"></i> Done</span>`:''}
-      </div>`;
-    }).join('');
-    document.getElementById('section-team').innerHTML=`<div class="card"><h2>Team overview</h2>${rows}</div>
-      <div style="text-align:center;margin-top:8px"><button onclick="showTab('today')"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button></div>`;
-    document.getElementById('section-team').style.display='block';
-  }
-}
-
-async function toggleTask(ti){
-  const me=appState.days[TODAY][myIndex];
-  if(me.reported) return;
-  const task=me.tasks[ti];
-  task.done=!task.done;
-  task.doneAt=task.done?timeNow():null;
-  await saveState(appState);
+window.doToggle=async(ti)=>{
+  const me=S.days[TODAY][myIdx];
+  if(me.reported)return;
+  const t=me.tasks[ti];
+  t.done=!t.done; t.doneAt=t.done?timeNow():null;
   renderPerson();
-}
+  try{ await saveRemote(); }catch{ toast('Save failed — check your connection'); }
+};
 
-async function addExtraTask(){
-  const inp=document.getElementById('extra-task');
-  const v=inp.value.trim();
-  if(!v) return;
-  appState.days[TODAY][myIndex].tasks.push({text:v,done:false,doneAt:null});
-  await saveState(appState);
+window.doExtra=async()=>{
+  const inp=$('extra'); const v=inp?.value.trim(); if(!v)return;
+  S.days[TODAY][myIdx].tasks.push({text:v,done:false,doneAt:null});
   renderPerson();
-}
+  try{ await saveRemote(); }catch{ toast('Save failed'); }
+};
 
-async function submitReport(){
-  const me=appState.days[TODAY][myIndex];
-  if(me.reported) return;
-  me.reported=true;
-  me.reportedAt=timeNow();
-  await saveState(appState);
-  toast('Report submitted!');
+window.doSubmit=async()=>{
+  const me=S.days[TODAY][myIdx];
+  if(me.reported)return;
+  me.reported=true; me.reportedAt=timeNow();
   renderPerson();
+  try{ await saveRemote(); toast('Report submitted!'); }catch{ toast('Save failed — check your connection'); }
+};
+
+window.doRefresh=async()=>{
+  try{ await loadRemote(); renderPerson(); toast('Updated!'); }catch{ toast('Could not refresh'); }
+};
+
+function showHistory(){
+  const entries=[];
+  Object.entries(S.days).sort((a,b)=>b[0].localeCompare(a[0])).forEach(([date,people])=>{
+    const p=people[myIdx];
+    const d=p.tasks.filter(t=>t.done).length;
+    if(p.reported||d>0) entries.push({date,done:d,total:p.tasks.length,reported:p.reported,at:p.reportedAt});
+  });
+  const rows=entries.length===0
+    ?'<p class="muted" style="text-align:center;padding:1.5rem 0">No history yet.</p>'
+    :entries.map(e=>`
+      <div class="history-item">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+          <strong style="font-size:14px">${dateLabel(e.date)}</strong>
+          <span class="badge ${e.done===e.total&&e.total>0?'badge-green':'badge-amber'}">${e.done}/${e.total}</span>
+        </div>
+        <p class="muted" style="font-size:12px">${e.reported?'Reported at '+e.at:'Not submitted'}</p>
+      </div>`).join('');
+  R(`<div class="card"><h2>My history</h2>${rows}</div>
+    <div style="text-align:center;margin-top:8px"><button onclick="renderPerson()">&#8592; Back</button></div>`);
 }
 
-window.addEventListener('hashchange',()=>{ myIndex=null; init(); });
+function renderError(msg){
+  R(`<div class="card">
+    <h1 style="margin-bottom:8px">Something went wrong</h1>
+    <p class="muted" style="margin-bottom:14px">${msg}</p>
+    <div style="display:flex;gap:8px">
+      <button class="primary" onclick="location.reload()">Reload</button>
+      <button onclick="localStorage.removeItem('${LS_KEY}');location.reload()">Reset &amp; start over</button>
+    </div>
+  </div>`);
+}
 
 init();
 </script>
