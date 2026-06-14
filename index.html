@@ -171,6 +171,7 @@ async function init(){
       await loadRemote();
       if(myIdx!==null) renderPerson();
       else if(hash==='links') renderLinks();
+      else if(hash==='admin') renderAdmin();
       else renderWhoAreYou();
     }catch(e){ renderError('Could not load data. Check your internet and reload.'); }
     return;
@@ -348,8 +349,91 @@ function renderWhoAreYou(){
     <h1 style="margin-bottom:4px">Who are you?</h1>
     <p class="muted" style="margin-bottom:14px">Tap your name to open your tasks.</p>
     ${rows}
-  </div>`);
+  </div>
+  <p class="muted" style="text-align:center;font-size:12px;margin-top:8px">
+    <a href="#admin" style="color:var(--green)">View team admin dashboard &#8594;</a>
+  </p>`);
   window.pickUser=(i)=>{ location.hash='person-'+i; myIdx=i; renderPerson(); };
+}
+
+/* ── Admin view ── */
+async function renderAdmin(){
+  R('<div style="text-align:center;padding:4rem 0"><div class="spinner"></div><p class="muted" style="margin-top:12px">Loading…</p></div>');
+  try{ await loadRemote(); }catch{ toast('Could not refresh — showing cached data'); }
+
+  // collect all dates, newest first
+  const dates=Object.keys(S.days).sort((a,b)=>b.localeCompare(a));
+
+  const todayCards=S.days[TODAY].map((p,i)=>{
+    const done=p.tasks.filter(t=>t.done).length;
+    const total=p.tasks.length;
+    const pct=total>0?Math.round(done/total*100):0;
+    const taskRows=p.tasks.map(t=>`
+      <div class="task-row" style="cursor:default">
+        <div class="task-check ${t.done?'done':''}"></div>
+        <span class="task-text ${t.done?'done':''}">${escHtml(t.text)}</span>
+        ${t.doneAt?`<span class="task-time">${t.doneAt}</span>`:''}
+      </div>`).join('');
+    return `<div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar ${AV[i]}">${ini(p.name)}</div>
+          <strong>${escHtml(p.name)}</strong>
+        </div>
+        ${p.reported
+          ? `<span class="badge badge-green">&#10003; Reported ${p.reportedAt}</span>`
+          : `<span class="badge badge-amber">Not yet</span>`}
+      </div>
+      ${taskRows}
+      <div class="progress-row">
+        <div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <span class="progress-lbl">${pct}%</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  // history table: each row = date, each col = person status
+  const histRows=dates.map(date=>{
+    const people=S.days[date];
+    const cells=people.map((p,i)=>{
+      const done=p.tasks.filter(t=>t.done).length;
+      const total=p.tasks.length;
+      const allDone=done===total&&total>0;
+      let badge;
+      if(p.reported) badge=`<span class="badge ${allDone?'badge-green':'badge-amber'}">${done}/${total}</span>`;
+      else badge=`<span class="muted" style="font-size:11px">${done}/${total}</span>`;
+      return `<div style="flex:1;text-align:center">${badge}</div>`;
+    }).join('');
+    return `<div class="history-item" style="display:flex;align-items:center;gap:8px">
+      <div style="flex:1.4;font-size:13px">${dateLabel(date)}${date===TODAY?' <span class="muted">(today)</span>':''}</div>
+      ${cells}
+    </div>`;
+  }).join('');
+
+  const headerCells=S.names.map((n,i)=>`<div style="flex:1;text-align:center;font-size:11px;color:var(--text2)">${escHtml(n)}</div>`).join('');
+
+  R(`<div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div><h1>Team admin</h1><p class="muted">${dateLabel(TODAY)}</p></div>
+      <button onclick="renderAdmin()" title="Refresh" style="padding:8px 10px;font-size:16px">&#8635;</button>
+    </div>
+
+    <h2 style="margin:0 0 10px">Today's progress</h2>
+    ${todayCards}
+
+    <div class="card">
+      <h2>History</h2>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <div style="flex:1.4"></div>
+        ${headerCells}
+      </div>
+      ${histRows||'<p class="muted">No history yet.</p>'}
+    </div>
+
+    <p class="muted" style="text-align:center;font-size:12px">
+      <a href="#" onclick="renderWhoAreYou();return false" style="color:var(--green)">&#8592; Back</a>
+    </p>
+  </div>`);
 }
 
 /* ── Person view ── */
@@ -422,6 +506,7 @@ function renderPerson(){
     <div style="text-align:center;margin-top:8px;display:flex;gap:8px;justify-content:center">
       <button onclick="showHistory()">History</button>
       <button onclick="renderWhoAreYou()">Switch user</button>
+      <a href="#admin" style="text-decoration:none"><button>Admin</button></a>
     </div>
   </div>`);
 }
